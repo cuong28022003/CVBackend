@@ -4,6 +4,7 @@ import com.cv.dto.LoginRequest;
 import com.cv.dto.LoginResponse;
 import com.cv.dto.RegisterRequest;
 import com.cv.dto.RegisterResponse;
+import com.cv.dto.UserDto;
 import com.cv.entity.User;
 import com.cv.repository.UserRepository;
 import com.cv.security.JwtUtil;
@@ -27,8 +28,11 @@ public class AuthService {
 
         // 2. Map DTO → Entity
         User user = new User();
-        user.setFullName(request.fullName()); // ✅ FIX: set fullName
+        user.setFullName(request.fullName());
         user.setEmail(request.email());
+        user.setPhone(request.phone());
+        user.setLocation(request.location());
+        user.setAvatar(request.avatar());
 
         // 3. Mã hóa password
         user.setPassword(passwordEncoder.encode(request.password()));
@@ -40,7 +44,10 @@ public class AuthService {
         return new RegisterResponse(
                 savedUser.getId(),
                 savedUser.getFullName(),
-                savedUser.getEmail());
+                savedUser.getEmail(),
+                savedUser.getPhone(),
+                savedUser.getLocation(),
+                savedUser.getAvatar());
     }
 
     public LoginResponse login(LoginRequest request) {
@@ -57,7 +64,16 @@ public class AuthService {
         // 3. Sinh JWT
         String token = jwtUtil.generateToken(user.getEmail());
 
-        // 4. Trả response
-        return new LoginResponse(token);
+        // 4. Tạo UserDto
+        UserDto userDto = new UserDto(
+                user.getId(),
+                user.getEmail(),
+                user.getFullName(),
+                user.getPhone(),
+                user.getLocation(),
+                user.getAvatar());
+
+        // 5. Trả response với user info và token
+        return new LoginResponse(userDto, token);
     }
 }

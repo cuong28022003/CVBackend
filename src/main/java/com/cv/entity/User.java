@@ -6,10 +6,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name="users")
+@Table(name = "users")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -27,4 +28,16 @@ public class User {
 
     @Column(nullable = false)
     private String password;
+
+    @Column
+    private String phone;
+
+    @Column
+    private String location;
+
+    @Column
+    private String avatar;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CV> cvs;
 }
